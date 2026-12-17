@@ -13,6 +13,9 @@ void EnemiesManager::Draw(int TEXTURE_SCALE)
 			TEXTURE_SCALE,
 			WHITE
 		);
+
+		// Show hitboxes
+		// DrawRectangle(enemy.hitbox.x, enemy.hitbox.y, enemy.hitbox.width, enemy.hitbox.height, RED);
 	}
 }
 
@@ -99,7 +102,12 @@ void EnemiesManager::SetupLevel(int TEXTURE_SCALE)
 				enemy.push_back({
 					Enemies::Crab,
 					(float)collum * spacingX,
-					(float)row * spacingY
+					(float)row * spacingY,
+					{ (float)collum * spacingX + 15.0f,
+					(float)row * spacingY + 15.0f,
+					spriteWidth - 30.0f,
+					spriteHeight - 30.0f
+					}
 					});
 			}
 		}
@@ -123,6 +131,9 @@ void EnemiesManager::SetupLevel(int TEXTURE_SCALE)
 	{
 		e.x += moveFactor;
 		e.y += 100.0f;
+
+		e.hitbox.x += moveFactor;
+		e.hitbox.y += 100.0f;
 	}
 }
 

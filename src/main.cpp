@@ -17,7 +17,7 @@ int main()
 		BeginDrawing();
 
 		ClearBackground(BLACK);
-		player.Update(TEXTURE_SCALE);
+		player.Update(TEXTURE_SCALE, enemiesManager);
 		player.Draw(TEXTURE_SCALE);
 		enemiesManager.Draw(TEXTURE_SCALE);
 		enemiesManager.Update();

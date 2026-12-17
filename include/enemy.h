@@ -16,7 +16,8 @@ struct Enemies
 
 public:
 	float x;
-	float y;
+	float y; 
+	Rectangle hitbox;
 };
 
 class EnemiesManager
@@ -27,6 +28,8 @@ public:
 	~EnemiesManager();
 	int currentLevel;
 	void Update();
+	float speed;
+	std::vector<Enemies> enemy;
 private:
 	std::vector<std::vector<std::string>> levels;
 	
@@ -35,10 +38,10 @@ private:
 		LoadTexture(RESOURCES_PATH "Crab/ArmUp.png")
 	};
 	Texture2D currentCrabTexture;
-	std::vector<Enemies> enemy;
+	
 	Enemies enemies;
 	void SetupLevel(int TEXTURE_SCALE);
 	float timer;
-	float speed;
+	
 	float enemyVectorStartingSize;
 };
