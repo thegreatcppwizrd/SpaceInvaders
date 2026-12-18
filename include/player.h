@@ -11,18 +11,22 @@ struct Bullet
 	float y;
 	int TEXTURE_SCALE;
 	Rectangle hitbox;
+
 };
 
 class Player
 {
 public:
+	int lives;
 	Player(int TEXTURE_SCALE);
 	~Player();
 	void Draw(int TEXTURE_SCALE);
-	void Update(int TEXTURE_SCALE, const EnemiesManager& enemiesManager);
+	void Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager);
+	int score;
+	Texture2D playerTexture;
 private:
 	void Move(int TEXTURE_SCALE);
-	Texture2D playerTexture;
+	
 	float x, y;
 	float speed;
 	bool OffLeftBounds();
@@ -32,4 +36,5 @@ private:
 	Texture2D bulletTexture = LoadTexture(RESOURCES_PATH "Bullet.png");
 	float bulletSpeed; 
 	Bullet bullet;
+	Rectangle hitbox;
 };

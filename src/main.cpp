@@ -11,19 +11,62 @@ int main()
 
 	Player player = Player(TEXTURE_SCALE);
 	EnemiesManager enemiesManager(TEXTURE_SCALE);
+	Font font = LoadFontEx(RESOURCES_PATH "Silkscreen.ttf", 64, 0, 0);
 
 	while (!WindowShouldClose())
 	{
 		BeginDrawing();
 
 		ClearBackground(BLACK);
-		player.Update(TEXTURE_SCALE, enemiesManager);
-		player.Draw(TEXTURE_SCALE);
-		enemiesManager.Draw(TEXTURE_SCALE);
-		enemiesManager.Update();
-		
+		if (player.lives <= 0)
+		{
+			const char* gameOverText = "Press 'R' to restart";
+			float gameOverFontSize = 64.0f;
+			float gameOverSpacing = 2.0f;
+			Vector2 gameOverTextDimentions = MeasureTextEx(font, gameOverText, gameOverFontSize, gameOverSpacing);
 
+			DrawTextEx(font, gameOverText, { ((float)GetScreenWidth() / 2) - (gameOverTextDimentions.x / 2), 300.0f }, gameOverFontSize, gameOverSpacing, WHITE);
+			
+			if (IsKeyPressed(KEY_R))
+			{
+				player.lives = 3;
+				player.score = 0;
+				enemiesManager.enemy.clear();
+				enemiesManager.enemyBullet.clear();
+				enemiesManager.currentLevel = 0;
+			}
+		}
+		else
+		{
+			player.Update(TEXTURE_SCALE, enemiesManager);
+			player.Draw(TEXTURE_SCALE);                                         
+			enemiesManager.Draw(TEXTURE_SCALE);
+			enemiesManager.Update(TEXTURE_SCALE);
+
+			float iconSpacing = 10.0f;
+			float iconWidth = player.playerTexture.width * TEXTURE_SCALE;
+
+			for (int i = 0; i < player.lives; i++)
+			{
+				DrawTextureEx(
+					player.playerTexture,
+					{ 20.0f + i * (iconWidth + iconSpacing), 20.0f },
+					0.0f,
+					TEXTURE_SCALE,
+					WHITE
+				);
+			}
+		}
+
+		const char* scoreText = TextFormat("%d", player.score);
+		float scoreFontSize = 64.0f;
+		float scoreSpacing = 2.0f;
+		Vector2 scoreTextDimentions = MeasureTextEx(font, scoreText, scoreFontSize, scoreSpacing);
+
+		DrawTextEx(font, scoreText, { ((float)GetScreenWidth() / 2) - (scoreTextDimentions.x / 2), 20.0f }, scoreFontSize, scoreSpacing, WHITE);
+		
 		EndDrawing();
 	}
 	CloseWindow();
+	UnloadFont(font);
 }

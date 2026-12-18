@@ -1,6 +1,7 @@
 #include "player.h"
 #include <iostream>
 #include "enemy.h"
+#include <vector>
 
 Player::Player(int TEXTURE_SCALE)
 {
@@ -9,6 +10,9 @@ Player::Player(int TEXTURE_SCALE)
 	y = (float)GetScreenHeight() - (10.0f + playerTexture.width * TEXTURE_SCALE);
 	speed = 7.0f;
 	bulletSpeed = 10.0f;
+	score = 0;
+	lives = 3;
+	hitbox = { 0,0,0,0 };
 }
 
 Player::~Player()
@@ -25,10 +29,13 @@ void Player::Draw(int TEXTURE_SCALE)
 		TEXTURE_SCALE,
 		WHITE
 	);
+
+	//DrawRectangleLinesEx(hitbox, 5, RED);
 }
 
-void Player::Update(int TEXTURE_SCALE, const EnemiesManager& enemiesManager)
+void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager)
 {
+
 	static float fireTimer = 0.0f;
 	float fireCooldown = 0.5f;
 
@@ -39,12 +46,18 @@ void Player::Update(int TEXTURE_SCALE, const EnemiesManager& enemiesManager)
 		fireTimer -= GetFrameTime();
 	}
 
-	if (IsKeyDown(KEY_SPACE) && fireTimer <= 0)
+	if (IsKeyDown(KEY_SPACE) && fireTimer <= 0.0f)
 	{
 		ShootBullet(TEXTURE_SCALE);
 		fireTimer = fireCooldown;
-	} 
+	}
 
+	hitbox = {
+		x + (float)playerTexture.width * ((TEXTURE_SCALE - 3.0f) / 2.0f),
+		y + (float)playerTexture.height * ((TEXTURE_SCALE - 3.0f) / 2.0f),
+		(float)playerTexture.width * 3.0f,
+		(float)playerTexture.height * 3.0f
+	};
 
 	int index = 0;
 	for (int b = bullets.size() - 1; b >= 0; --b)
@@ -69,7 +82,10 @@ void Player::Update(int TEXTURE_SCALE, const EnemiesManager& enemiesManager)
 		);
 
 
-		DrawRectangleLinesEx(bullets[b].hitbox, 2, RED);
+
+
+
+		//DrawRectangleLinesEx(bullets[b].hitbox, 2, RED);
 
 	
 		if (bullets[b].y + bullets[b].hitbox.height < 0)
@@ -84,10 +100,45 @@ void Player::Update(int TEXTURE_SCALE, const EnemiesManager& enemiesManager)
 		{
 			if (CheckCollisionRecs(enemiesManager.enemy[e].hitbox, bullets[b].hitbox))
 			{
-				std::cout << "hit alien" << std::endl;
+				std::cout <<  "hit alien" << std::endl;
 				bullets.erase(bullets.begin() + b);
+				
+			
+				enemiesManager.enemy[e].health -= 1;
+				if (enemiesManager.enemy[e].health <= 0)
+				{
+					if (Enemies::Type::Crab == enemiesManager.enemy[e].type)
+					{
+						score += 20;
+					}
+					else if (Enemies::Type::Squid == enemiesManager.enemy[e].type)
+					{
+						score += 10;
+					}
+					else if (Enemies::Type::Octopus == enemiesManager.enemy[e].type)
+					{
+						score += 30;
+					}
+
+					enemiesManager.enemy.erase(enemiesManager.enemy.begin() + e);
+					
+				}
 				break;
 			}
+		}
+
+
+	}
+
+	for (int b = enemiesManager.enemyBullet.size() - 1; b >= 0; --b)
+	{
+		if (CheckCollisionRecs(enemiesManager.enemyBullet[b].hitbox, hitbox))
+		{
+			lives--;
+
+			enemiesManager.enemyBullet.erase(enemiesManager.enemyBullet.begin() + b);
+
+			
 		}
 	}
 
@@ -128,7 +179,7 @@ bool Player::OffRightBounds(int TEXTURE_SCALE)
 		return true;
 	}
 	else
-	{
+	{ 
 		return false;
 	}
 }
