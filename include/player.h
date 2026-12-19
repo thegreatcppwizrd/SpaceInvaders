@@ -11,7 +11,7 @@ struct Bullet
 	float y;
 	int TEXTURE_SCALE;
 	Rectangle hitbox;
-
+	bool isExploding;
 };
 
 class Player
@@ -24,6 +24,7 @@ public:
 	void Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager);
 	int score;
 	Texture2D playerTexture;
+	int currentFrame;
 private:
 	void Move(int TEXTURE_SCALE);
 	
@@ -37,4 +38,10 @@ private:
 	float bulletSpeed; 
 	Bullet bullet;
 	Rectangle hitbox;
+	float fireTimer;
+	float fireCooldown;
+	Texture2D bulletExplotionTexture[5];
+	void ExplodeBullet(Rectangle bulletHitbox, Texture2D& bulletTexture, EnemiesManager& enemiesManager, int affectedAlien);
+	Sound bulletFire = LoadSound(RESOURCES_PATH "BulletFire.wav");
+	Sound bulletHit = LoadSound(RESOURCES_PATH "BulletHit.wav");
 };

@@ -1,9 +1,8 @@
 #include "enemy.h"
-
+#include <iostream>
 
 void EnemiesManager::Draw(int TEXTURE_SCALE)
 {
-
 	for (const auto& enemy : enemy)
 	{
 		if (Enemies::Type::Crab == enemy.type)
@@ -36,6 +35,16 @@ void EnemiesManager::Draw(int TEXTURE_SCALE)
 				WHITE
 			);
 		}
+		else if (Enemies::Type::UFO == enemy.type)
+		{
+			DrawTextureEx(
+				ufoTexture,
+				{ enemy.x, enemy.y },
+				0,
+				TEXTURE_SCALE,
+				WHITE
+			);
+		}
 
 		// Show hitboxes
 		//DrawRectangleLines(enemy.hitbox.x, enemy.hitbox.y, enemy.hitbox.width, enemy.hitbox.height, RED);
@@ -44,8 +53,6 @@ void EnemiesManager::Draw(int TEXTURE_SCALE)
 
 EnemiesManager::EnemiesManager(int TEXTURE_SCALE)
 {
-	
-
 	currentLevel = 1;
 
 	// Lvl Key
@@ -145,7 +152,6 @@ EnemiesManager::EnemiesManager(int TEXTURE_SCALE)
 		}
 	};
 
-
 	numOfLevels = levels.size();
 
 	currentCrabTexture = crabTexture[0];
@@ -156,9 +162,9 @@ EnemiesManager::EnemiesManager(int TEXTURE_SCALE)
 	speed = 2.0f;
 	padding = .5f;
 	direction = 1;
+	ufoSpawned = false;
 	SetupLevel(TEXTURE_SCALE);
 	timer = 0.0f;
-	
 }
 
 EnemiesManager::~EnemiesManager()
@@ -171,16 +177,13 @@ EnemiesManager::~EnemiesManager()
 	}
 }
 
-
-
-void EnemiesManager::Update(int TEXTURE_SCALE)
+void EnemiesManager::Update(int TEXTURE_SCALE, Player& player)
 {
 	float remainingRatio = (float)enemy.size() / (float)enemyVectorStartingSize;
 
 	if (enemyVectorStartingSize > 0)
 	{
-		
-		speed = (0.8f + (1.0f * remainingRatio)) / (float)currentLevel;
+		speed = (0.8f + (0.45f * remainingRatio)) / (float)currentLevel;
 	}
 
 	timer += GetFrameTime();
@@ -215,112 +218,46 @@ void EnemiesManager::Update(int TEXTURE_SCALE)
 		}
 
 		float rightMostX = 0.0f;
-		float leftMostX = GetScreenWidth();
-		for (auto& e : enemy)
+		float leftMostX = (float)GetScreenWidth();
+
+		// 1. Find edges of normal aliens (ignoring the UFO)
+		for (const auto& e : enemy)
 		{
-			
-
-			if (e.x > rightMostX)
-			{
-
-				rightMostX = e.x;
-
-
-			}
-
-			if (e.x < leftMostX)
-			{
-
-				leftMostX = e.x;
-
-
-			}
-			int shootChance = 4 + currentLevel; // 5% on Lvl 1, 6% on Lvl 2, up to 14% on Lvl 10
-			if (GetRandomValue(1, 100) <= shootChance)
-			{
-				Shoot(TEXTURE_SCALE, e);
-			}
+			if (e.type == Enemies::Type::UFO) continue;
+			if (e.x > rightMostX) rightMostX = e.x;
+			if (e.x < leftMostX) leftMostX = e.x;
 		}
 
+		// 2. Wall-bounce & downward drop check
 		if (rightMostX >= GetScreenWidth() - 70 || leftMostX <= 10)
 		{
-			float moveY = 20.0f;
 			direction *= -1;
+			float dropY = (crabTexture[0].height * TEXTURE_SCALE) + padding;
 
 			for (auto& e : enemy)
 			{
-				if (Enemies::Type::Crab == e.type)
-				{
-					float spriteWidth = crabTexture[0].width * TEXTURE_SCALE;
-					float spriteHeight = crabTexture[0].height * TEXTURE_SCALE;
-
-					float spacingX = spriteWidth + padding;
-					float spacingY = spriteHeight + padding;
-
-					e.y += spacingY;
-					e.hitbox.y += spacingY;
-				}
-				else if (Enemies::Type::Squid == e.type)
-				{
-
-					float spriteWidth = squidTexture[0].width * TEXTURE_SCALE;
-					float spriteHeight = squidTexture[0].height * TEXTURE_SCALE;
-
-					float spacingX = spriteWidth + padding;
-					float spacingY = spriteHeight + padding;
-
-					e.y += spacingY;
-					e.hitbox.y += spacingY;
-				}
-				else if (Enemies::Type::Octopus == e.type)
-				{
-
-					float spriteWidth = octopusTexture[0].width * TEXTURE_SCALE;
-					float spriteHeight = octopusTexture[0].height * TEXTURE_SCALE;
-
-					float spacingX = spriteWidth + padding;
-					float spacingY = spriteHeight + padding;
-
-					e.y += spacingY;
-					e.hitbox.y += spacingY;
-				}
+				if (e.type == Enemies::Type::UFO) continue;
+				e.y += dropY;
+				e.hitbox.y += dropY;
 			}
-		}
+		} // <--- Fixed: Added missing closing brace here!
+
+		// 3. Move normal aliens horizontally
 		for (auto& e : enemy)
 		{
 			float moveStepX = 20.0f;
 			if (Enemies::Type::Crab == e.type)
 			{
-				float spriteWidth = crabTexture[0].width * TEXTURE_SCALE;
-				float spriteHeight = crabTexture[0].height * TEXTURE_SCALE;
-
-				float spacingX = spriteWidth + padding;
-				float spacingY = spriteHeight + padding;
-
 				e.x += moveStepX * direction;
 				e.hitbox.x += moveStepX * direction;
 			}
 			else if (Enemies::Type::Squid == e.type)
 			{
-
-				float spriteWidth = squidTexture[0].width * TEXTURE_SCALE;
-				float spriteHeight = squidTexture[0].height * TEXTURE_SCALE;
-
-				float spacingX = spriteWidth + padding;
-				float spacingY = spriteHeight + padding;
-
 				e.x += moveStepX * direction;
 				e.hitbox.x += moveStepX * direction;
 			}
 			else if (Enemies::Type::Octopus == e.type)
 			{
-
-				float spriteWidth = octopusTexture[0].width * TEXTURE_SCALE;
-				float spriteHeight = octopusTexture[0].height * TEXTURE_SCALE;
-
-				float spacingX = spriteWidth + padding;
-				float spacingY = spriteHeight + padding;
-
 				e.x += moveStepX * direction;
 				e.hitbox.x += moveStepX * direction;
 			}
@@ -328,6 +265,33 @@ void EnemiesManager::Update(int TEXTURE_SCALE)
 		}
 
 		timer = 0;
+
+		ufoSpawned = false;
+		for (auto& e : enemy)
+		{
+			if (e.type == Enemies::Type::UFO)
+			{
+				ufoSpawned = true;
+				break;
+			}
+		}
+
+		if (GetRandomValue(1, 100) <= 5 && !ufoSpawned)
+		{
+			float spriteWidth = ufoTexture.width * TEXTURE_SCALE;
+			enemy.push_back({
+				Enemies::Type::UFO,
+				0.0f - spriteWidth,
+				100.0f,
+				{ 0, 0, 0, 0 },
+				1,
+				{ ufoTexture, ufoTexture }
+				});
+
+			std::cout << "Ufo spawned" << std::endl;
+		}
+
+		
 	}
 
 	if (enemy.empty() && currentLevel != numOfLevels)
@@ -336,12 +300,9 @@ void EnemiesManager::Update(int TEXTURE_SCALE)
 		SetupLevel(TEXTURE_SCALE);
 	}
 
-	int index = 0;
 	for (int b = enemyBullet.size() - 1; b >= 0; --b)
 	{
-
 		enemyBullet[b].y += 10.0f;
-
 
 		enemyBullet[b].hitbox = {
 			enemyBullet[b].x + (float)enemyBullet[b].bulletTexture.width * 1.5f,
@@ -358,20 +319,63 @@ void EnemiesManager::Update(int TEXTURE_SCALE)
 			WHITE
 		);
 
-		//DrawRectangleLines(enemyBullet[b].hitbox.x, enemyBullet[b].hitbox.y, enemyBullet[b].hitbox.width, enemyBullet[b].hitbox.height, RED);
-
-		//DrawRectangleLinesEx(bullets[b].hitbox, 2, RED);
-
-
 		if (enemyBullet[b].y + enemyBullet[b].hitbox.height < 0)
-		{ 
+		{
 			enemyBullet.erase(enemyBullet.begin() + b);
-
-	}		continue;
+			continue; // <--- Fixed: Moved inside the 'if' block!
 		}
+	}
+
+	float bottomMostAlienY = 0.0f;
+	for (const auto& e : enemy)
+	{
+		if (e.y > bottomMostAlienY)
+		{
+			bottomMostAlienY = e.y;
+		}
+
+		if (bottomMostAlienY > GetScreenHeight() - player.playerTexture.height * TEXTURE_SCALE)
+		{
+			player.lives = -1;
+		}
+	}
+
+	for (int e = enemy.size() - 1; e >= 0; e--)
+	{
+		if (enemy[e].type == Enemies::Type::UFO)
+		{
+			enemy[e].hitbox = {
+		enemy[e].x + (float)enemy[e].texture[0].width - 15.0f,
+		enemy[e].y + (float)enemy[e].texture[0].height - 15.0f,
+		(float)enemy[e].texture[0].width + 30.0f,
+		(float)enemy[e].texture[0].height + 30.0f
+			};
+
+			//DrawRectangleLinesEx(enemy[e].hitbox, 2, BLUE);
+		}
+	}
+
+	if (!enemy.empty() && GetRandomValue(1, 200) <= currentLevel) {
+		int randomIndex = GetRandomValue(0, (int)enemy.size() - 1);
+		Shoot(TEXTURE_SCALE, enemy[randomIndex]);
+	}
+
+	for (int e = (int)enemy.size() - 1; e >= 0; e--)
+	{
+		if (Enemies::Type::UFO == enemy[e].type)
+		{
+			enemy[e].x += 1.0f;
+
+			if (enemy[e].x > GetScreenWidth())
+			{
+				enemy.erase(enemy.begin() + e);
+				ufoSpawned = false;
+			}
+		}
+	}
 }
 
-void EnemiesManager::SetupLevel(int TEXTURE_SCALE)  
+void EnemiesManager::SetupLevel(int TEXTURE_SCALE)
 {
 	const auto& activeMap = levels[currentLevel - 1];
 
@@ -393,16 +397,17 @@ void EnemiesManager::SetupLevel(int TEXTURE_SCALE)
 					Enemies::Crab,
 					(float)collum * spacingX,
 					(float)row * spacingY,
-					{ (float)collum * spacingX + 15.0f,
-					(float)row * spacingY + 15.0f,
-					spriteWidth - 30.0f,
-					spriteHeight - 30.0f
+					{
+						(float)collum * spacingX + 15.0f,
+						(float)row * spacingY + 15.0f,
+						spriteWidth - 30.0f,
+						spriteHeight - 30.0f
 					},
 					2,
 					{
-					crabTexture[0],
-					crabTexture[1]
-}
+						crabTexture[0],
+						crabTexture[1]
+					}
 					});
 			}
 			else if (tile == 'S')
@@ -417,16 +422,17 @@ void EnemiesManager::SetupLevel(int TEXTURE_SCALE)
 					Enemies::Squid,
 					(float)collum * spacingX,
 					(float)row * spacingY,
-					{ (float)collum * spacingX + 15.0f,
-					(float)row * spacingY + 15.0f,
-					spriteWidth - 30.0f,
-					spriteHeight - 30.0f
+					{
+						(float)collum * spacingX + 15.0f,
+						(float)row * spacingY + 15.0f,
+						spriteWidth - 30.0f,
+						spriteHeight - 30.0f
 					},
 					1,
 					{
-					squidTexture[0],
-					squidTexture[1]
-}
+						squidTexture[0],
+						squidTexture[1]
+					}
 					});
 			}
 			else if (tile == 'O')
@@ -441,22 +447,21 @@ void EnemiesManager::SetupLevel(int TEXTURE_SCALE)
 					Enemies::Octopus,
 					(float)collum * spacingX,
 					(float)row * spacingY,
-					{ (float)collum * spacingX + 15.0f,
-					(float)row * spacingY + 15.0f,
-					spriteWidth - 30.0f,
-					spriteHeight - 30.0f
+					{
+						(float)collum * spacingX + 15.0f,
+						(float)row * spacingY + 15.0f,
+						spriteWidth - 30.0f,
+						spriteHeight - 30.0f
 					},
 					3,
-{
-					octopusTexture[0],
-					octopusTexture[1]
-}
+					{
+						octopusTexture[0],
+						octopusTexture[1]
+					}
 					});
-
-				}
-
 			}
 		}
+	}
 
 	enemyVectorStartingSize = (int)enemy.size();
 	float rightMostX = 0.0f;
@@ -472,21 +477,20 @@ void EnemiesManager::SetupLevel(int TEXTURE_SCALE)
 
 	float moveFactor = ((float)GetScreenWidth() - rightMostX) / 2.0f;
 
-
 	for (auto& e : enemy)
 	{
 		e.x += moveFactor;
-		e.y += 100.0f;
+		e.y += 200.0f;
 
 		e.hitbox.x += moveFactor;
-		e.hitbox.y += 100.0f;
+		e.hitbox.y += 200.0f;
 	}
-}
+} // <--- Fixed: Removed duplicate closing brace here!
 
 void EnemiesManager::Shoot(int TEXTURE_SCALE, Enemies& shooter)
 {
 	float spawnX = shooter.x + (shooter.texture[0].width * TEXTURE_SCALE / 2.0f) - (shooter.texture[0].width * TEXTURE_SCALE / 2.0f);
-	float spawnY = shooter.y - (shooter.texture[0].height * TEXTURE_SCALE);
+	float spawnY = shooter.y + (shooter.texture[0].height * TEXTURE_SCALE);
 
 	float hitboxWidth = (float)shooter.texture[0].width;
 	float hitboxHeight = (float)shooter.texture[0].height;
@@ -503,9 +507,6 @@ void EnemiesManager::Shoot(int TEXTURE_SCALE, Enemies& shooter)
 			hitboxHeight
 		}
 		});
+
+	PlaySound(bulletFire);
 }
-
-
-	
-
-

@@ -7,12 +7,20 @@ Player::Player(int TEXTURE_SCALE)
 {
 	playerTexture = LoadTexture(RESOURCES_PATH "Ship/Ship.png");
 	x = ((float)GetScreenWidth() / 2) - ((playerTexture.width * TEXTURE_SCALE) / 2);
-	y = (float)GetScreenHeight() - (10.0f + playerTexture.width * TEXTURE_SCALE);
+	y = (float)GetScreenHeight() - (30.0f + playerTexture.width * TEXTURE_SCALE);
 	speed = 7.0f;
 	bulletSpeed = 10.0f;
 	score = 0;
 	lives = 3;
 	hitbox = { 0,0,0,0 };
+	fireTimer = 0.0f;
+	fireCooldown = 0.5f;
+	currentFrame = 0;
+	bulletExplotionTexture[0] = LoadTexture(RESOURCES_PATH "BulletExplotion/BulletExplotion1.png");
+	bulletExplotionTexture[1] = LoadTexture(RESOURCES_PATH "BulletExplotion/BulletExplotion2.png");
+	bulletExplotionTexture[2] = LoadTexture(RESOURCES_PATH "BulletExplotion/BulletExplotion3.png");
+	bulletExplotionTexture[3] = LoadTexture(RESOURCES_PATH "BulletExplotion/BulletExplotion4.png");
+	bulletExplotionTexture[4] = LoadTexture(RESOURCES_PATH "BulletExplotion/BulletExplotion5.png");
 }
 
 Player::~Player()
@@ -26,7 +34,7 @@ void Player::Draw(int TEXTURE_SCALE)
 		playerTexture,
 		{ x, y },
 		0,
-		TEXTURE_SCALE,
+		4,
 		WHITE
 	);
 
@@ -36,10 +44,9 @@ void Player::Draw(int TEXTURE_SCALE)
 void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager)
 {
 
-	static float fireTimer = 0.0f;
-	float fireCooldown = 0.5f;
+	
 
-	Move(TEXTURE_SCALE);
+	Move(3);
 
 	if (fireTimer > 0.0f)
 	{
@@ -48,13 +55,13 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager)
 
 	if (IsKeyDown(KEY_SPACE) && fireTimer <= 0.0f)
 	{
-		ShootBullet(TEXTURE_SCALE);
+		ShootBullet(3);
 		fireTimer = fireCooldown;
 	}
 
 	hitbox = {
-		x + (float)playerTexture.width * ((TEXTURE_SCALE - 3.0f) / 2.0f),
-		y + (float)playerTexture.height * ((TEXTURE_SCALE - 3.0f) / 2.0f),
+		x + (float)playerTexture.width * ((4 - 3.0f) / 2.0f),
+		y + (float)playerTexture.height * ((4 - 3.0f) / 2.0f),
 		(float)playerTexture.width * 3.0f,
 		(float)playerTexture.height * 3.0f
 	};
@@ -63,7 +70,10 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager)
 	for (int b = bullets.size() - 1; b >= 0; --b)
 	{
 	
-		bullets[b].y -= bulletSpeed;
+		if (!bullets[b].isExploding)
+		{
+			bullets[b].y -= bulletSpeed;
+		}
 
 	
 		bullets[b].hitbox = {
@@ -98,11 +108,12 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager)
 	
 		for (int e = enemiesManager.enemy.size() - 1; e >= 0; --e)
 		{
-			if (CheckCollisionRecs(enemiesManager.enemy[e].hitbox, bullets[b].hitbox))
+			if (CheckCollisionRecs(enemiesManager.enemy[e].hitbox, bullets[b].hitbox) && !bullets[b].isExploding)
 			{
 				std::cout <<  "hit alien" << std::endl;
-				bullets.erase(bullets.begin() + b);
+				//bullets.erase(bullets.begin() + b);
 				
+				PlaySound(bulletHit);
 			
 				enemiesManager.enemy[e].health -= 1;
 				if (enemiesManager.enemy[e].health <= 0)
@@ -119,26 +130,49 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager)
 					{
 						score += 30;
 					}
+					else if (Enemies::Type::UFO == enemiesManager.enemy[e].type)
+					{
+						score += 300;
+						enemiesManager.ufoSpawned = false;
+					}
 
-					enemiesManager.enemy.erase(enemiesManager.enemy.begin() + e);
+					
+
+					
+
+					if (enemiesManager.enemy[e].health <= 0)
+					{
+						enemiesManager.enemy.erase(enemiesManager.enemy.begin() + e);
+					}
+					else
+					{
+						enemiesManager.enemy[e].health--;
+					}
 					
 				}
+
+				bullets[b].isExploding = true;
 				break;
 			}
 		}
 
-
+		if (bullets[b].isExploding)
+		{
+			ExplodeBullet(bullets[b].hitbox, bullets[b].bulletTexture, enemiesManager, b);
+		}
 	}
 
 	for (int b = enemiesManager.enemyBullet.size() - 1; b >= 0; --b)
 	{
 		if (CheckCollisionRecs(enemiesManager.enemyBullet[b].hitbox, hitbox))
 		{
-			lives--;
-
-			enemiesManager.enemyBullet.erase(enemiesManager.enemyBullet.begin() + b);
-
 			
+			lives--;
+			enemiesManager.enemyBullet.erase(enemiesManager.enemyBullet.begin() + b);
+			
+			
+
+			                    
 		}
 	}
 
@@ -154,7 +188,7 @@ void Player::Move(int TEXTURE_SCALE)
 	{
 		x -= speed;
 	}
-	if (IsKeyDown(KEY_RIGHT) && !OffRightBounds(TEXTURE_SCALE))
+	if (IsKeyDown(KEY_RIGHT) && !OffRightBounds(3))
 	{
 		x += speed;
 	}
@@ -192,6 +226,8 @@ void Player::ShootBullet(int TEXTURE_SCALE)
 	float hitboxWidth = (float)bulletTexture.width ;
 	float hitboxHeight = (float)bulletTexture.height;
 
+	PlaySound(bulletFire);
+
 	bullets.push_back({
 		bulletTexture,
 		spawnX,
@@ -202,11 +238,27 @@ void Player::ShootBullet(int TEXTURE_SCALE)
 			spawnY,
 			hitboxWidth,
 			hitboxHeight
-		}
+		},
+		false
 		});
 
 	std::cout << "Bullet spawned (Hitbox: " << hitboxWidth << "x" << hitboxHeight << ")" << std::endl;
 
 	
 	
+}
+
+void Player::ExplodeBullet(Rectangle bulletHitbox, Texture2D& bulletTexture, EnemiesManager& enemiesManager, int affectedAlien)
+{
+	if (currentFrame < 5 && bullets[affectedAlien].isExploding)
+	{
+		
+		bulletTexture = bulletExplotionTexture[currentFrame];
+		currentFrame++;
+	}
+	else if (currentFrame >= 5)
+	{
+		bullets.erase(bullets.begin() + affectedAlien);
+		currentFrame = 0;
+	}
 }

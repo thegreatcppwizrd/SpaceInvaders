@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include <vector>
 #include <string>
+#include "player.h"
 
 struct Enemies
 {
@@ -24,6 +25,7 @@ public:
 
 struct EnemyBullet
 {
+public:
 	Texture2D bulletTexture;
 	float x;
 	float y;
@@ -40,12 +42,12 @@ public:
 	EnemiesManager(int TEXTURE_SCALE);
 	~EnemiesManager();
 	int currentLevel;
-	void Update(int TEXTURE_SCALE);
+	void Update(int TEXTURE_SCALE, Player& player);
 	float speed;
 	std::vector<Enemies> enemy;
 	std::vector<EnemyBullet> enemyBullet;
 	int numOfLevels;
-	
+	bool ufoSpawned;
 private:
 	std::vector<std::vector<std::string>> levels;
 	
@@ -64,6 +66,8 @@ private:
 	Texture2D currentCrabTexture;
 	Texture2D currentOctopusTexture;
 	Texture2D currentSquidTexture;
+
+	Texture2D ufoTexture = LoadTexture(RESOURCES_PATH "UFO.png");
 	
 	Enemies enemies;
 	
@@ -73,5 +77,6 @@ private:
 	void Shoot(int TEXTURE_SCALE, Enemies& shooter);
 	float padding;
 	Texture2D bulletTexture = LoadTexture(RESOURCES_PATH "EnemyBullet.png");
+	Sound bulletFire = LoadSound(RESOURCES_PATH "BulletFire.wav");
 	
 };

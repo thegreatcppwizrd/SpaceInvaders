@@ -6,8 +6,9 @@ int main()
 {
 	InitWindow(1000, 1024, "Space Invaders");
 	SetTargetFPS(60);
+	InitAudioDevice();
 
-	constexpr int TEXTURE_SCALE = 4;
+	constexpr int TEXTURE_SCALE = 3;
 
 	Player player = Player(TEXTURE_SCALE);
 	EnemiesManager enemiesManager(TEXTURE_SCALE);
@@ -18,7 +19,7 @@ int main()
 		BeginDrawing();
 
 		ClearBackground(BLACK);
-		if (player.lives <= 0)
+		if (player.lives <= -1)
 		{
 			const char* gameOverText = "Press 'R' to restart";
 			float gameOverFontSize = 64.0f;
@@ -39,9 +40,9 @@ int main()
 		else
 		{
 			player.Update(TEXTURE_SCALE, enemiesManager);
-			player.Draw(TEXTURE_SCALE);                                         
+			player.Draw(TEXTURE_SCALE);                                          
 			enemiesManager.Draw(TEXTURE_SCALE);
-			enemiesManager.Update(TEXTURE_SCALE);
+			enemiesManager.Update(TEXTURE_SCALE, player);
 
 			float iconSpacing = 10.0f;
 			float iconWidth = player.playerTexture.width * TEXTURE_SCALE;
