@@ -23,6 +23,10 @@ int main()
 		ClearBackground(BLACK);
 		if (player.lives <= -1)
 		{
+			dropManager.fireRateBoostActive = false;
+			dropManager.sheildBoostActive = false;
+			dropManager.tripleBulletsActive = false;
+
 			const char* gameOverText = "Press 'R' to restart";
 			float gameOverFontSize = 64.0f;
 			float gameOverSpacing = 2.0f;
@@ -30,6 +34,7 @@ int main()
 
 			DrawTextEx(font, gameOverText, { ((float)GetScreenWidth() / 2) - (gameOverTextDimentions.x / 2), 300.0f }, gameOverFontSize, gameOverSpacing, WHITE);
 			
+
 			if (IsKeyPressed(KEY_R))
 			{
 				player.lives = 3;

@@ -31,6 +31,9 @@ public:
 	void DropSheildBoost(Enemies& targetEnemy);
 	void DropTripleBullets(Enemies& targetEnemy);
 	std::vector<Drop> drops;
+	bool fireRateBoostActive;
+	bool sheildBoostActive;
+	bool tripleBulletsActive;
 private:
 	float width;
 	float height;
@@ -41,9 +44,6 @@ private:
 	Texture2D sheildBoostTexture;
 	Texture2D tripleBulletsTexture;
 	float fireRateBoostTimer;
-	bool fireRateBoostActive;
-	bool sheildBoostActive;
-	bool tripleBulletsActive;
 	void DrawUI(Font font);
 	float uiCellSize;
 	float uiPadding;
