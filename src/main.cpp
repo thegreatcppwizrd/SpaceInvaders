@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "player.h"
 #include "enemy.h"
+#include "drops.h"
 
 int main()
 {
@@ -12,6 +13,7 @@ int main()
 
 	Player player = Player(TEXTURE_SCALE);
 	EnemiesManager enemiesManager(TEXTURE_SCALE);
+	DropManager dropManager;
 	Font font = LoadFontEx(RESOURCES_PATH "Silkscreen.ttf", 64, 0, 0);
 
 	while (!WindowShouldClose())
@@ -39,10 +41,12 @@ int main()
 		}
 		else
 		{
-			player.Update(TEXTURE_SCALE, enemiesManager);
+			player.Update(TEXTURE_SCALE, enemiesManager, dropManager);
 			player.Draw(TEXTURE_SCALE);                                          
 			enemiesManager.Draw(TEXTURE_SCALE);
 			enemiesManager.Update(TEXTURE_SCALE, player);
+			dropManager.Update(player);
+			dropManager.Draw(font);
 
 			float iconSpacing = 10.0f;
 			float iconWidth = player.playerTexture.width * TEXTURE_SCALE;

@@ -2,6 +2,7 @@
 #include <iostream>
 #include "enemy.h"
 #include <vector>
+#include "drops.h"
 
 Player::Player(int TEXTURE_SCALE)
 {
@@ -21,6 +22,7 @@ Player::Player(int TEXTURE_SCALE)
 	bulletExplotionTexture[2] = LoadTexture(RESOURCES_PATH "BulletExplotion/BulletExplotion3.png");
 	bulletExplotionTexture[3] = LoadTexture(RESOURCES_PATH "BulletExplotion/BulletExplotion4.png");
 	bulletExplotionTexture[4] = LoadTexture(RESOURCES_PATH "BulletExplotion/BulletExplotion5.png");
+	 
 }
 
 Player::~Player()
@@ -41,7 +43,7 @@ void Player::Draw(int TEXTURE_SCALE)
 	//DrawRectangleLinesEx(hitbox, 5, RED);
 }
 
-void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager)
+void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager, DropManager& dropManager)
 {
 
 	
@@ -74,7 +76,7 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager)
 		{
 			bullets[b].y -= bulletSpeed;
 		}
-
+		 
 	
 		bullets[b].hitbox = {
 			bullets[b].x + (float)bullets[b].bulletTexture.width * 1.5f,
@@ -115,9 +117,13 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager)
 				
 				PlaySound(bulletHit);
 			
+				
+
 				enemiesManager.enemy[e].health -= 1;
 				if (enemiesManager.enemy[e].health <= 0)
+
 				{
+				
 					if (Enemies::Type::Crab == enemiesManager.enemy[e].type)
 					{
 						score += 20;
@@ -136,8 +142,27 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager)
 						enemiesManager.ufoSpawned = false;
 					}
 
+					int dropChance = GetRandomValue(1, 100);
 					
+					if (enemiesManager.enemy[e].health == 0)
+					{
+						if (Enemies::Type::Crab == enemiesManager.enemy[e].type ||
+							Enemies::Type::Squid == enemiesManager.enemy[e].type ||
+							Enemies::Type::Octopus == enemiesManager.enemy[e].type
+							)
+						{
+							if (dropChance <= 10)
+							{
+								int specificBoostDropChance = GetRandomValue(1, 100);
 
+								if (specificBoostDropChance <= 100)
+								{
+									dropManager.DropFireRate(enemiesManager.enemy[e]);
+								}
+							}
+
+						}
+					}
 					
 
 					if (enemiesManager.enemy[e].health <= 0)

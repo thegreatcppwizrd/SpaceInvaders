@@ -220,7 +220,6 @@ void EnemiesManager::Update(int TEXTURE_SCALE, Player& player)
 		float rightMostX = 0.0f;
 		float leftMostX = (float)GetScreenWidth();
 
-		// 1. Find edges of normal aliens (ignoring the UFO)
 		for (const auto& e : enemy)
 		{
 			if (e.type == Enemies::Type::UFO) continue;
@@ -228,7 +227,6 @@ void EnemiesManager::Update(int TEXTURE_SCALE, Player& player)
 			if (e.x < leftMostX) leftMostX = e.x;
 		}
 
-		// 2. Wall-bounce & downward drop check
 		if (rightMostX >= GetScreenWidth() - 70 || leftMostX <= 10)
 		{
 			direction *= -1;
@@ -240,9 +238,9 @@ void EnemiesManager::Update(int TEXTURE_SCALE, Player& player)
 				e.y += dropY;
 				e.hitbox.y += dropY;
 			}
-		} // <--- Fixed: Added missing closing brace here!
+		}
 
-		// 3. Move normal aliens horizontally
+	
 		for (auto& e : enemy)
 		{
 			float moveStepX = 20.0f;
@@ -398,12 +396,12 @@ void EnemiesManager::SetupLevel(int TEXTURE_SCALE)
 					(float)collum * spacingX,
 					(float)row * spacingY,
 					{
-						(float)collum * spacingX + 15.0f,
-						(float)row * spacingY + 15.0f,
-						spriteWidth - 30.0f,
-						spriteHeight - 30.0f
+						(float)collum * spacingX + 5.0f,
+						(float)row * spacingY + 5.0f,
+						spriteWidth - 10.0f,
+						spriteHeight - 10.0f
 					},
-					2,
+					1,
 					{
 						crabTexture[0],
 						crabTexture[1]
@@ -423,10 +421,10 @@ void EnemiesManager::SetupLevel(int TEXTURE_SCALE)
 					(float)collum * spacingX,
 					(float)row * spacingY,
 					{
-						(float)collum * spacingX + 15.0f,
-						(float)row * spacingY + 15.0f,
-						spriteWidth - 30.0f,
-						spriteHeight - 30.0f
+						(float)collum * spacingX + 5.0f,
+						(float)row * spacingY + 5.0f,
+						spriteWidth - 10.0f,
+						spriteHeight - 10.0f
 					},
 					1,
 					{
@@ -448,12 +446,12 @@ void EnemiesManager::SetupLevel(int TEXTURE_SCALE)
 					(float)collum * spacingX,
 					(float)row * spacingY,
 					{
-						(float)collum * spacingX + 15.0f,
-						(float)row * spacingY + 15.0f,
-						spriteWidth - 30.0f,
-						spriteHeight - 30.0f
+						(float)collum * spacingX + 5.0f,
+						(float)row * spacingY + 5.0f,
+						spriteWidth - 10.0f,
+						spriteHeight - 10.0f 
 					},
-					3,
+					2,
 					{
 						octopusTexture[0],
 						octopusTexture[1]

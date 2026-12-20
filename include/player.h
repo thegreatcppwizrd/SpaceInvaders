@@ -1,6 +1,7 @@
 #pragma once
 #include "raylib.h"
 #include <vector>
+#include "drops.h"
 
 class EnemiesManager;
 
@@ -21,10 +22,12 @@ public:
 	Player(int TEXTURE_SCALE);
 	~Player();
 	void Draw(int TEXTURE_SCALE);
-	void Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager);
+	void Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager, DropManager& dropManager);
 	int score;
 	Texture2D playerTexture;
 	int currentFrame;
+	Rectangle hitbox;
+	float fireCooldown;
 private:
 	void Move(int TEXTURE_SCALE);
 	
@@ -37,9 +40,8 @@ private:
 	Texture2D bulletTexture = LoadTexture(RESOURCES_PATH "Bullet.png");
 	float bulletSpeed; 
 	Bullet bullet;
-	Rectangle hitbox;
 	float fireTimer;
-	float fireCooldown;
+	
 	Texture2D bulletExplotionTexture[5];
 	void ExplodeBullet(Rectangle bulletHitbox, Texture2D& bulletTexture, EnemiesManager& enemiesManager, int affectedAlien);
 	Sound bulletFire = LoadSound(RESOURCES_PATH "BulletFire.wav");
