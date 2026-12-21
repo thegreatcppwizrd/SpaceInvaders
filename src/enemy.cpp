@@ -306,6 +306,14 @@ void EnemiesManager::Update(int TEXTURE_SCALE, Player& player, Font font, DropMa
 
 		DrawTextEx(font, gameOverText, { ((float)GetScreenWidth() / 2) - (gameOverTextDimentions.x / 2), 600.0f }, gameOverFontSize, gameOverSpacing, GOLD);
 
+		const char* highScoreText = TextFormat("Highscore: %d", player.highScore);
+		float highScoreFontSize = 64.0f;
+		float highScoreSpacing = 2.0f;
+		Vector2 highScoreTextDimentions = MeasureTextEx(font, highScoreText, highScoreFontSize, highScoreSpacing);
+
+		DrawTextEx(font, highScoreText, { ((float)GetScreenWidth() / 2) - (highScoreTextDimentions.x / 2), 100.0f }, highScoreFontSize, highScoreSpacing, WHITE);
+		
+
 		if (IsKeyPressed(KEY_R))
 		{
 			player.lives = 3;

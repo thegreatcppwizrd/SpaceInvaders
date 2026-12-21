@@ -34,6 +34,14 @@ int main()
 
 			DrawTextEx(font, gameOverText, { ((float)GetScreenWidth() / 2) - (gameOverTextDimentions.x / 2), 300.0f }, gameOverFontSize, gameOverSpacing, WHITE);
 			
+			const char* highScoreText = TextFormat("Highscore: %d", player.highScore);
+			float highScoreFontSize = 64.0f;
+			float highScoreSpacing = 2.0f;
+			Vector2 highScoreTextDimentions = MeasureTextEx(font, highScoreText, highScoreFontSize, highScoreSpacing);
+
+			DrawTextEx(font, highScoreText, { ((float)GetScreenWidth() / 2) - (highScoreTextDimentions.x / 2), 100.0f }, highScoreFontSize, highScoreSpacing, WHITE);
+
+
 
 			if (IsKeyPressed(KEY_R))
 			{
@@ -77,6 +85,7 @@ int main()
 		Vector2 scoreTextDimentions = MeasureTextEx(font, scoreText, scoreFontSize, scoreSpacing);
 
 		DrawTextEx(font, scoreText, { ((float)GetScreenWidth() / 2) - (scoreTextDimentions.x / 2), 20.0f }, scoreFontSize, scoreSpacing, WHITE);
+
 		
 		EndDrawing();
 	}

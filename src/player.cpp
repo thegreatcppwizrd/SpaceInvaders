@@ -22,7 +22,7 @@ Player::Player(int TEXTURE_SCALE)
 	bulletExplotionTexture[2] = LoadTexture(RESOURCES_PATH "BulletExplotion/BulletExplotion3.png");
 	bulletExplotionTexture[3] = LoadTexture(RESOURCES_PATH "BulletExplotion/BulletExplotion4.png");
 	bulletExplotionTexture[4] = LoadTexture(RESOURCES_PATH "BulletExplotion/BulletExplotion5.png");
-	 
+	highScore = LoadHighScoreSave("save.txt");
 }
 
 Player::~Player()
@@ -46,7 +46,11 @@ void Player::Draw(int TEXTURE_SCALE)
 void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager, DropManager& dropManager)
 {
 
-	
+	if (score > highScore)
+	{
+		highScore = score;
+		UpdateHighScoreSave("save.txt");
+	}
 
 	Move(3);
 
@@ -221,7 +225,43 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager, DropManag
 
 
 
-void Player::Move(int TEXTURE_SCALE)
+	int Player::LoadHighScoreSave(const std::string& fileName)
+	{
+		std::ifstream file(fileName);;
+		if (file.is_open())
+		{
+			bool empty = std::filesystem::is_empty("save.txt");
+			if (empty)
+			{
+				highScore = 0;
+			}
+			file >> highScore;
+			file.close();
+		}
+		else
+		{
+			std::ofstream newFile(fileName);
+			if (newFile.is_open())
+			{
+				highScore = 0;
+				newFile << highScore;
+				newFile.close();
+			}
+		}
+		return highScore;
+	}
+
+	void Player::UpdateHighScoreSave(const std::string& fileName)
+	{
+		std::ofstream file(fileName);;
+		if (file.is_open())
+		{
+			file << highScore;
+			file.close();
+		}
+	}
+
+	void Player::Move(int TEXTURE_SCALE)
 {
 	if (IsKeyDown(KEY_LEFT) && !OffLeftBounds())
 	{

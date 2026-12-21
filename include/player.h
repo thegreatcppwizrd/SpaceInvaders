@@ -2,6 +2,9 @@
 #include "raylib.h"
 #include <vector>
 #include "drops.h"
+#include <string>
+#include <fstream>
+#include <filesystem>
 
 class EnemiesManager;
 
@@ -29,6 +32,9 @@ public:
 	Rectangle hitbox;
 	float fireCooldown;
 	float x, y;
+	int highScore;
+	int LoadHighScoreSave(const std::string& fileName);
+	void UpdateHighScoreSave(const std::string& fileName);
 private:
 	void Move(int TEXTURE_SCALE);
 	
