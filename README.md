@@ -6,6 +6,8 @@ Gameplay
 • 10 Levels: Progress through 10 levels with increasing difficulty, featuring faster alien movement and heavier enemy fire.
 • Local High Scores: Automatically saves your high score locally in save.txt.
 
+<img width="1002" height="1052" alt="Recording 2026-12-21 115447" src="https://github.com/user-attachments/assets/604a3571-1e72-465f-b169-c3c355db9c83" />
+
 Controls
 
 • Move: Left / Right Arrow Keys
