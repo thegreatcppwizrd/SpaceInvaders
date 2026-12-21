@@ -49,8 +49,9 @@ public:
 	std::vector<EnemyBullet> enemyBullet;
 	int numOfLevels;
 	bool ufoSpawned;
-private:
 	std::vector<std::vector<std::string>> levels;
+private:
+	
 	
 	Texture2D crabTexture[2] = {
 		LoadTexture(RESOURCES_PATH "Crab/ArmDown.png"),

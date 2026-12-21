@@ -124,7 +124,7 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager, DropManag
 				
 
 				enemiesManager.enemy[e].health -= 1;
-				if (enemiesManager.enemy[e].health <= 0 && enemiesManager.numOfLevels == enemiesManager.currentLevel)
+				if (enemiesManager.enemy[e].health <= 0 && enemiesManager.numOfLevels != enemiesManager.currentLevel && !enemiesManager.levels.empty())
 
 				{
 				
@@ -163,7 +163,7 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager, DropManag
 								{
 									dropManager.DropFireRate(enemiesManager.enemy[e]);
 								}
-								else if (specificBoostDropChance > 33 & specificBoostDropChance <= 66)
+								else if (specificBoostDropChance > 33 && specificBoostDropChance <= 66)
 								{
 									dropManager.DropSheildBoost(enemiesManager.enemy[e]);
 								}
