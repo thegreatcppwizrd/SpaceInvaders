@@ -16,4 +16,4 @@
 * **Shield:** One-use barrier that protects you from an enemy bullet.
 
 ## Health Drops
-* **Medkit:** Shooting down a UFO has a **10% chance** to drop a medkit when you have **less than 3 health**.
+* **Medkit:** Shooting down a UFO has a **chance** to drop a medkit when you have **less than 3 health**.
