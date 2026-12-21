@@ -314,6 +314,7 @@ void EnemiesManager::Update(int TEXTURE_SCALE, Player& player, Font font, DropMa
 		DrawTextEx(font, highScoreText, { ((float)GetScreenWidth() / 2) - (highScoreTextDimentions.x / 2), 100.0f }, highScoreFontSize, highScoreSpacing, WHITE);
 		
 
+
 		if (IsKeyPressed(KEY_R))
 		{
 			player.lives = 3;

@@ -124,7 +124,7 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager, DropManag
 				
 
 				enemiesManager.enemy[e].health -= 1;
-				if (enemiesManager.enemy[e].health <= 0)
+				if (enemiesManager.enemy[e].health <= 0 && enemiesManager.numOfLevels == enemiesManager.currentLevel)
 
 				{
 				
