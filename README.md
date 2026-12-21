@@ -2,9 +2,9 @@
 
 ## Gameplay
 * **10 Levels:** Progress through 10 levels with increasing difficulty, featuring faster alien movement and heavier enemy fire.
+* **Local High Scores:** Automatically saves your high score locally in `save.txt`.
 
-<img width="1002" height="1052" alt="Recording 2026-12-21 115447" src="https://github.com/user-attachments/assets/95ebcb58-4fb2-4fd2-866a-595d8588aa5b" />
-
+<img width="1002" height="1052" alt="Recording 2026-12-21 115447" src="https://github.com/user-attachments/assets/ea8ea9b7-792c-44d9-b4a7-a46887f20bc2" />
 
 ## Controls
 * **Move:** `Left` / `Right` Arrow Keys
@@ -17,6 +17,3 @@
 
 ## Health Drops
 * **Medkit:** Shooting down a UFO has a **10% chance** to drop a medkit when you have **less than 3 health**.
-
-
-
