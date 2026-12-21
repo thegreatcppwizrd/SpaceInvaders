@@ -391,7 +391,7 @@ void EnemiesManager::Update(int TEXTURE_SCALE, Player& player, Font font, DropMa
 	{
 		if (Enemies::Type::UFO == enemy[e].type)
 		{
-			enemy[e].x += 1.0f;
+			enemy[e].x += 2.0f;
 
 			if (enemy[e].x > GetScreenWidth())
 			{

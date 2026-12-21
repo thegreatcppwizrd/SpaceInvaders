@@ -176,7 +176,7 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager, DropManag
 						}
 
 
-						else if (Enemies::Type::UFO == enemiesManager.enemy[e].type && lives < 3 && dropChance <= 10)
+						else if (Enemies::Type::UFO == enemiesManager.enemy[e].type && lives < 3 && dropChance <= 30)
 						{
 							dropManager.DropHealLife(enemiesManager.enemy[e]);
 						}
