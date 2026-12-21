@@ -42,6 +42,9 @@ int main()
 				enemiesManager.enemy.clear();
 				enemiesManager.enemyBullet.clear();
 				enemiesManager.currentLevel = 0;
+				dropManager.fireRateBoostActive = false;
+				dropManager.sheildBoostActive = false;
+				dropManager.tripleBulletsActive = false;
 			}
 		}
 		else
@@ -49,8 +52,8 @@ int main()
 			player.Update(TEXTURE_SCALE, enemiesManager, dropManager);
 			player.Draw(TEXTURE_SCALE);                                          
 			enemiesManager.Draw(TEXTURE_SCALE);
-			enemiesManager.Update(TEXTURE_SCALE, player);
-			dropManager.Update(player);
+			enemiesManager.Update(TEXTURE_SCALE, player, font, dropManager);
+			dropManager.Update(player, enemiesManager);
 			dropManager.Draw(font);
 
 			float iconSpacing = 10.0f;

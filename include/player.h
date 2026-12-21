@@ -28,14 +28,15 @@ public:
 	int currentFrame;
 	Rectangle hitbox;
 	float fireCooldown;
+	float x, y;
 private:
 	void Move(int TEXTURE_SCALE);
 	
-	float x, y;
+	
 	float speed;
 	bool OffLeftBounds();
 	bool OffRightBounds(int TEXTURE_SCALE);
-	void ShootBullet(int TEXTURE_SCALE);
+	void ShootBullet(int TEXTURE_SCALE, DropManager& dropManager);
 	std::vector<Bullet> bullets;
 	Texture2D bulletTexture = LoadTexture(RESOURCES_PATH "Bullet.png");
 	float bulletSpeed; 

@@ -43,7 +43,7 @@ public:
 	EnemiesManager(int TEXTURE_SCALE);
 	~EnemiesManager();
 	int currentLevel;
-	void Update(int TEXTURE_SCALE, Player& player);
+	void Update(int TEXTURE_SCALE, Player& player, Font font, DropManager& dropManager);
 	float speed;
 	std::vector<Enemies> enemy;
 	std::vector<EnemyBullet> enemyBullet;

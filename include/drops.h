@@ -4,6 +4,7 @@
 
 class Enemies;
 class Player;
+class EnemiesManager;
 
 struct Drop
 {
@@ -24,7 +25,7 @@ class DropManager
 {
 public:
 	DropManager();
-	void Update(Player& player);
+	void Update(Player& player, EnemiesManager& enemiesManager);
 	void Draw(Font font);
 	void DropFireRate(Enemies& targetEnemy);
 	void DropHealLife(Enemies& targetEnemy);
@@ -33,6 +34,7 @@ public:
 	std::vector<Drop> drops;
 	bool fireRateBoostActive;
 	bool sheildBoostActive;
+	float sheildBoostTimer;
 	bool tripleBulletsActive;
 private:
 	float width;
@@ -44,6 +46,7 @@ private:
 	Texture2D sheildBoostTexture;
 	Texture2D tripleBulletsTexture;
 	float fireRateBoostTimer;
+	float tripleBulletsTimer;
 	void DrawUI(Font font);
 	float uiCellSize;
 	float uiPadding;

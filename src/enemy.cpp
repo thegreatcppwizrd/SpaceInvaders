@@ -177,7 +177,7 @@ EnemiesManager::~EnemiesManager()
 	}
 }
 
-void EnemiesManager::Update(int TEXTURE_SCALE, Player& player)
+void EnemiesManager::Update(int TEXTURE_SCALE, Player& player, Font font, DropManager& dropManager)
 {
 	float remainingRatio = (float)enemy.size() / (float)enemyVectorStartingSize;
 
@@ -296,6 +296,27 @@ void EnemiesManager::Update(int TEXTURE_SCALE, Player& player)
 	{
 		currentLevel++;
 		SetupLevel(TEXTURE_SCALE);
+	}
+	else if (numOfLevels == currentLevel && enemy.empty())
+	{
+		const char* gameOverText = "You Won! Press 'R' to restart";
+		float gameOverFontSize = 32.0f;
+		float gameOverSpacing = 2.0f;
+		Vector2 gameOverTextDimentions = MeasureTextEx(font, gameOverText, gameOverFontSize, gameOverSpacing);
+
+		DrawTextEx(font, gameOverText, { ((float)GetScreenWidth() / 2) - (gameOverTextDimentions.x / 2), 600.0f }, gameOverFontSize, gameOverSpacing, GOLD);
+
+		if (IsKeyPressed(KEY_R))
+		{
+			player.lives = 3;
+			player.score = 0;
+			enemy.clear();
+			enemyBullet.clear();
+			currentLevel = 0;
+			dropManager.fireRateBoostActive = false;
+			dropManager.sheildBoostActive = false;
+			dropManager.tripleBulletsActive = false;
+		}
 	}
 
 	for (int b = enemyBullet.size() - 1; b >= 0; --b)

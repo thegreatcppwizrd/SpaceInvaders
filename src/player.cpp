@@ -40,7 +40,7 @@ void Player::Draw(int TEXTURE_SCALE)
 		WHITE
 	);
 
-	//DrawRectangleLinesEx(hitbox, 5, RED);
+	//DrawRectangleLinesEx(hitbox, 1, RED);
 }
 
 void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager, DropManager& dropManager)
@@ -57,7 +57,7 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager, DropManag
 
 	if (IsKeyDown(KEY_SPACE) && fireTimer <= 0.0f)
 	{
-		ShootBullet(3);
+		ShootBullet(3, dropManager);
 		fireTimer = fireCooldown;
 	}
 
@@ -155,14 +155,28 @@ void Player::Update(int TEXTURE_SCALE, EnemiesManager& enemiesManager, DropManag
 							{
 								int specificBoostDropChance = GetRandomValue(1, 100);
 
-								if (specificBoostDropChance <= 100)
+								if (specificBoostDropChance <= 33)
 								{
 									dropManager.DropFireRate(enemiesManager.enemy[e]);
+								}
+								else if (specificBoostDropChance > 33 & specificBoostDropChance <= 66)
+								{
+									dropManager.DropSheildBoost(enemiesManager.enemy[e]);
+								}
+								else
+								{
+									dropManager.DropTripleBullets(enemiesManager.enemy[e]);
 								}
 							}
 
 						}
-					}
+
+
+						else if (Enemies::Type::UFO == enemiesManager.enemy[e].type && lives < 3 && dropChance <= 10)
+						{
+							dropManager.DropHealLife(enemiesManager.enemy[e]);
+						}
+					} 
 					
 
 					if (enemiesManager.enemy[e].health <= 0)
@@ -243,7 +257,7 @@ bool Player::OffRightBounds(int TEXTURE_SCALE)
 	}
 }
 
-void Player::ShootBullet(int TEXTURE_SCALE)
+void Player::ShootBullet(int TEXTURE_SCALE, DropManager& dropManager)
 {
 	float spawnX = x + (playerTexture.width * TEXTURE_SCALE / 2.0f) - (bulletTexture.width * TEXTURE_SCALE / 2.0f);
 	float spawnY = y - (playerTexture.height * TEXTURE_SCALE);
@@ -269,7 +283,39 @@ void Player::ShootBullet(int TEXTURE_SCALE)
 
 	std::cout << "Bullet spawned (Hitbox: " << hitboxWidth << "x" << hitboxHeight << ")" << std::endl;
 
+	if (dropManager.tripleBulletsActive)
+	{
 	
+		bullets.push_back({
+			bulletTexture,
+			spawnX - 50.0f,
+			spawnY,
+			TEXTURE_SCALE,
+			{
+				spawnX - 50.0f,
+				spawnY,
+				hitboxWidth,
+				hitboxHeight
+			},
+			false
+			});
+
+		// Right bullet
+		bullets.push_back({
+			bulletTexture,
+			spawnX + 50.0f + bulletTexture.width, 
+			spawnY,
+			TEXTURE_SCALE,
+			{
+				spawnX + 50.0f,
+				spawnY,
+				hitboxWidth,
+				hitboxHeight
+			},
+			false
+			});
+
+	}
 	
 }
 

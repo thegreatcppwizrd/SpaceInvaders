@@ -20,9 +20,11 @@ DropManager::DropManager()
 	sheildBoostActive = false;
 	tripleBulletsActive = false;
 	powerupSound = LoadSound(RESOURCES_PATH "Powerup.wav");
+	sheildBoostTimer = 10.0f;
+	tripleBulletsTimer = 10.0f;
 }
 
-void DropManager::Update(Player& player)
+void DropManager::Update(Player& player, EnemiesManager& enemiesManager)
 {
 	for (int d = drops.size() - 1; d >= 0; d--)
 	{ 
@@ -55,12 +57,28 @@ void DropManager::Update(Player& player)
 				{
 					fireRateBoostActive = true;
 				}
-
-				drops.erase(drops.begin() + d);
-
-			
-				
 			}
+			else if (drops[d].type == Drop::Type::SheildBoost)
+			{
+				if (sheildBoostActive)
+				{
+					sheildBoostTimer = 10.0f;
+				}
+				else
+				{
+					sheildBoostActive = true;
+				}
+			}
+			else if (drops[d].type == Drop::Type::TripleBullets)
+			{
+				tripleBulletsActive = true;
+			}
+			else if (drops[d].type == Drop::Type::HealLife)
+			{
+				player.lives++;
+			}
+
+			drops.erase(drops.begin() + d);
 		}
 
 
@@ -70,7 +88,6 @@ void DropManager::Update(Player& player)
 	{
 		player.fireCooldown = 0.25f;
 		fireRateBoostTimer -= GetFrameTime();
-		std::cout << "Timer: " << fireRateBoostTimer << std::endl;
 
 		if (fireRateBoostTimer <= 0.0f)
 		{
@@ -78,6 +95,48 @@ void DropManager::Update(Player& player)
 			fireRateBoostTimer = 10.0f;
 			fireRateBoostActive = false;
 		}
+	}
+
+	if (sheildBoostActive)
+	{
+		sheildBoostTimer -= GetFrameTime();
+
+		DrawCircleLines(
+			player.x + (player.playerTexture.width * 4 / 2),
+			player.y + (player.playerTexture.height * 4 / 2),
+			40,
+			BLUE
+		);
+
+		for (int b = enemiesManager.enemyBullet.size() - 1; b >= 0; --b)
+		{
+			if (CheckCollisionCircleRec(
+				{ player.x + (player.playerTexture.width * 4 / 2),
+			player.y + (player.playerTexture.height * 4 / 2) },
+				40,
+				enemiesManager.enemyBullet[b].hitbox
+			))
+			{
+				sheildBoostTimer = 0.0f;
+				enemiesManager.enemyBullet.erase(enemiesManager.enemyBullet.begin() + b);
+			}
+		}
+
+		if (sheildBoostTimer <= 0.0f)
+		{
+			sheildBoostTimer = 10.0f;
+			sheildBoostActive = false;
+		} 
+	}   
+
+	if (tripleBulletsActive && tripleBulletsTimer <= 0.0f)
+	{
+		tripleBulletsActive = false;
+		tripleBulletsTimer = 10.0f;
+	}
+	else if (tripleBulletsActive)
+	{
+		tripleBulletsTimer -= GetFrameTime();
 	}
 
 }
@@ -107,15 +166,35 @@ void DropManager::DropFireRate(Enemies& targetEnemy)
 
 void DropManager::DropHealLife(Enemies& targetEnemy)
 {
+	drops.push_back({
+		Drop::Type::HealLife,
+		{ targetEnemy.hitbox.x, targetEnemy.hitbox.y },
+		healLifeTexture,
+		{ 0, 0, 0, 0 }
+		});
+
 }
 
 void DropManager::DropSheildBoost(Enemies& targetEnemy)
 {
+	drops.push_back({
+		Drop::Type::SheildBoost,
+		{ targetEnemy.hitbox.x, targetEnemy.hitbox.y },
+		sheildBoostTexture,
+		{ 0, 0, 0, 0 }
+		});
 }
 
 void DropManager::DropTripleBullets(Enemies& targetEnemy)
 {
+	drops.push_back({
+		Drop::Type::TripleBullets,
+		{ targetEnemy.hitbox.x, targetEnemy.hitbox.y },
+		tripleBulletsTexture,
+		{ 0, 0, 0, 0 }
+		});
 }
+
 
 void DropManager::DrawUI(Font font)
 {
@@ -161,6 +240,19 @@ void DropManager::DrawUI(Font font)
 			5,
 			WHITE
 		);
+
+		const char* timerText = TextFormat("%.0fs", sheildBoostTimer);
+
+		DrawTextEx(   
+			font,
+			timerText,
+			{
+				uiCardsPositon[1].x + (sheildBoostTexture.width * 5) / 2.0f - MeasureTextEx(font, timerText, 32, 1).x / 2.0f,
+				uiCardsPositon[1].y + (sheildBoostTexture.height * 5) + 4.0f
+			},
+			32,
+			1,
+			WHITE);
 	}
 
 	if (tripleBulletsActive)
@@ -172,5 +264,18 @@ void DropManager::DrawUI(Font font)
 			5,
 			WHITE
 		);
+
+		const char* timerText = TextFormat("%.0fs", tripleBulletsTimer);
+
+		DrawTextEx(
+			font,
+			timerText,
+			{
+				uiCardsPositon[2].x + (tripleBulletsTexture.width * 5) / 2.0f - MeasureTextEx(font, timerText, 32, 1).x / 2.0f,
+				uiCardsPositon[2].y + (tripleBulletsTexture.height * 5) + 4.0f
+			},
+			32,
+			1,
+			WHITE);
 	}
 }
