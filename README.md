@@ -4,7 +4,7 @@
 * **10 Levels:** Progress through 10 levels with increasing difficulty, featuring faster alien movement and heavier enemy fire.
 * **Local High Scores:** Automatically saves your high score locally in `save.txt`.
 
-<img width="1002" height="1052" alt="Recording 2026-12-21 115447" src="https://github.com" />
+<img width="1002" height="1052" alt="Recording 2026-12-21 115447" src="https://github.com/user-attachments/assets/ea8ea9b7-792c-44d9-b4a7-a46887f20bc2" />
 
 ## Controls
 * **Move:** `Left` / `Right` Arrow Keys
