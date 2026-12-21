@@ -53,6 +53,7 @@ int main()
 				dropManager.fireRateBoostActive = false;
 				dropManager.sheildBoostActive = false;
 				dropManager.tripleBulletsActive = false;
+				dropManager.drops.clear();
 			}
 		}
 		else

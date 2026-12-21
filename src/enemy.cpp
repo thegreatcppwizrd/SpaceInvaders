@@ -312,7 +312,7 @@ void EnemiesManager::Update(int TEXTURE_SCALE, Player& player, Font font, DropMa
 		Vector2 highScoreTextDimentions = MeasureTextEx(font, highScoreText, highScoreFontSize, highScoreSpacing);
 
 		DrawTextEx(font, highScoreText, { ((float)GetScreenWidth() / 2) - (highScoreTextDimentions.x / 2), 100.0f }, highScoreFontSize, highScoreSpacing, WHITE);
-		
+		dropManager.drops.clear();
 
 
 		if (IsKeyPressed(KEY_R))
